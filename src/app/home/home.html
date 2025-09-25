@@ -1,0 +1,84 @@
+<!-- Contenedor de notificaciones -->
+<div class="toast-container">
+  <div *ngFor="let notif of notificaciones" class="toast" [ngClass]="notif.tipo">
+    {{ notif.mensaje }}
+  </div>
+</div>
+
+<div class="inventario-container animate-fade-in">
+  <h2>Inventario Droguería</h2>
+
+  <!-- Contenedor en dos columnas -->
+  <div class="inventario-grid">
+    
+    <!-- Columna izquierda (Scanner + Formulario) -->
+    <div class="columna-izquierda">
+      <!-- Botón para abrir/cerrar escáner -->
+      <button type="button" class="btn-escanear" (click)="mostrarScanner = !mostrarScanner">
+        {{ mostrarScanner ? '📴 Cerrar Escáner' : '📷 Escanear QR' }}
+      </button>
+
+      <!-- Escáner QR -->
+      <div *ngIf="mostrarScanner" class="scanner-container">
+        <zxing-scanner
+          [torch]="false"
+          (scanSuccess)="escanearQR($event)">
+        </zxing-scanner>
+      </div>
+
+      <!-- Formulario -->
+      <form (ngSubmit)="agregarProducto()" #form="ngForm" class="form-animado">
+        <div class="form-group">
+          <label for="nombre">Nombre:</label>
+          <input type="text" [(ngModel)]="nuevoProducto.nombre" name="nombre" required>
+        </div>
+
+        <div class="form-group">
+          <label for="cantidad">Cantidad:</label>
+          <input type="number" [(ngModel)]="nuevoProducto.cantidad" name="cantidad" required>
+        </div>
+
+        <div class="form-group">
+          <label for="lote">Número de lote:</label>
+          <input type="text" [(ngModel)]="nuevoProducto.lote" name="lote" required>
+        </div>
+
+        <div class="form-group">
+          <label for="correo">Correo destino:</label>
+          <input type="email" [(ngModel)]="nuevoProducto.correoDestino" name="correo" required>
+        </div>
+
+        <button type="submit" class="btn-agregar">✨ Agregar Producto</button>
+      </form>
+    </div>
+
+    <!-- Columna derecha (Tabla de productos) -->
+    <div class="columna-derecha">
+      <h3>Lista de Productos</h3>
+      <table *ngIf="productos.length > 0" class="tabla-inventario animate-slide-up">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Cantidad</th>
+            <th>Lote</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let producto of productos; let i = index" class="fila-animada">
+            <td>{{ producto.nombre }}</td>
+            <td>{{ producto.cantidad }}</td>
+            <td>{{ producto.lote }}</td>
+            <td>
+              <button (click)="eliminarProducto(i)" class="btn-eliminar">🗑 Eliminar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p *ngIf="productos.length === 0" class="mensaje-vacio animate-pulse">
+        No hay productos en el inventario.
+      </p>
+    </div>
+  </div>
+</div>
